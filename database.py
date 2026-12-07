@@ -134,3 +134,27 @@ def reject_request(db_file, number):
 def all_reservations(db_file):
     """Return every reservation, for main.py."""
     return query_all(db_file, "SELECT * FROM reservations ORDER BY reservation_id")
+
+
+def status_report(db_file):
+    """Return how many reservations have each status."""
+    sql = (
+        "SELECT status, COUNT(*) AS reservations "
+        "FROM reservations GROUP BY status ORDER BY status"
+    )
+    return query_all(db_file, sql)
+
+
+def set_room_rate(db_file, room_number, rate):
+    """Set the nightly rate of one room."""
+    change(
+        db_file,
+        "UPDATE rooms SET nightly_rate = ? WHERE room_number = ?",
+        (rate, room_number),
+    )
+
+
+def room_numbers(db_file):
+    """Return every room number, for the dropdown."""
+    rows = query_all(db_file, "SELECT room_number FROM rooms ORDER BY room_number")
+    return [row["room_number"] for row in rows]
