@@ -158,3 +158,14 @@ def room_numbers(db_file):
     """Return every room number, for the dropdown."""
     rows = query_all(db_file, "SELECT room_number FROM rooms ORDER BY room_number")
     return [row["room_number"] for row in rows]
+
+
+def reset_database(db_file):
+    """Delete all three tables, then build them again from schema.sql."""
+    conn = sqlite3.connect(db_file)
+    conn.execute("DROP TABLE IF EXISTS change_requests")
+    conn.execute("DROP TABLE IF EXISTS reservations")
+    conn.execute("DROP TABLE IF EXISTS rooms")
+    conn.commit()
+    conn.close()
+    create_tables(db_file)
